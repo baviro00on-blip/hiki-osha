@@ -1331,17 +1331,12 @@
         // --- カード抽選ロジック：すべて被らず、NEWのカードが引ける ---
         function drawUnownedOshareCard() {
             const globalLimit = getGlobalCardLimit(); // 20, 40, or 60
-            // 現在の開放枠（20 -> 40 -> 60）の中でまだ持っていないカードを探す
-            let unownedPool = POKEMON_CARDS.slice(0, globalLimit).filter(c => !gameState.ownedCards.includes(c.id));
+            // 現在の開放枠（20 -> 40 -> 60）の中でまだ持っていないカードのみを候補にする（解放前のカードは出現しない）
+            const unownedPool = POKEMON_CARDS.slice(0, globalLimit).filter(c => !gameState.ownedCards.includes(c.id));
 
-            // 現在の枠の未所持が0なら、全60種から未所持を探す
+            // 60種すべてコンプリート済みの場合は、かぶりなしのため null を返す
             if (unownedPool.length === 0) {
-                unownedPool = POKEMON_CARDS.filter(c => !gameState.ownedCards.includes(c.id));
-            }
-
-            // 60種すべてコンプリート済みの場合は全60種からランダムに1枚選ぶ
-            if (unownedPool.length === 0) {
-                return POKEMON_CARDS[Math.floor(Math.random() * POKEMON_CARDS.length)];
+                return null;
             }
 
             const idx = Math.floor(Math.random() * unownedPool.length);
